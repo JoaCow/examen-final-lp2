@@ -70,7 +70,11 @@ Lo ejecutó la IA el 15 de diciembre de 2026, y lo repitió después del cambio 
 - En el navegador: errores por campo, Guardar deshabilitado, el 409 visible, y crear, editar y eliminar. Después del cambio
   de la pensión se repitió el formulario: mensaje nuevo con 0, Guardar deshabilitado y el 409 de la ruta llena.
 
-Yo ejecuté en la terminal `bd/roles.sql` y `transporte-escolar/bd.sql` sobre mi base, y los dos corrieron sin errores.
+Lo ejecuté yo:
+
+- En la terminal, `bd/roles.sql` y `transporte-escolar/bd.sql` sobre mi base: los dos corrieron sin errores.
+- En Postman, la colección completa a las 11:10: 21 peticiones y 30 comprobaciones correctas, incluidos los errores 400, 401,
+  403, 404 y 409 y los SOAP Fault. Las capturas están en el README.
 
 ## 7. Un error o limitación de la IA
 

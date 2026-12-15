@@ -117,6 +117,11 @@ Una ruta no puede tener más asignaciones **ACTIVAS** que su capacidad; si está
 En Postman: **Import** → `Transporte-Escolar.postman_collection.json` → **Run collection**. Son 21 peticiones en orden, que
 incluyen el 400, 401, 403, 404, 409 y los dos SOAP Fault. Necesita la semilla recién cargada (paso 3).
 
+Resultado del 15 de diciembre de 2026 a las 11:10: 21 peticiones y **30 comprobaciones, todas correctas**. Los códigos en
+rojo (400, 401, 403, 404, 409 y 500) son los errores que cada prueba espera.
+
+![Resultado de la colección en Postman: 30 comprobaciones correctas y 0 fallos](capturas/postman-1.webp)
+
 Para ver el **JWT**, envía «Entrar como administrador» y abre la vista **Visualize** de la respuesta: muestra el token, su
 contenido (usuario, rol y vencimiento) y la firma.
 

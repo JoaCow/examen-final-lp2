@@ -7,6 +7,17 @@ sistema externo (un banco simulado).
 > **Examen final, tema 10 (Transporte escolar):** está en el módulo `transporte`. Cómo levantarlo, los usuarios de prueba
 > por rol y las peticiones están en [`transporte-escolar/README.md`](transporte-escolar/README.md).
 
+### Pruebas del examen en Postman
+
+Resultado del 15 de diciembre de 2026 a las 11:10: 21 peticiones y **30 comprobaciones, todas correctas**. Los códigos en
+rojo (400, 401, 403, 404, 409 y 500) son los errores que cada prueba espera.
+
+| | |
+|---|---|
+| ![Entrar con cada rol, listar rutas y asignaciones, y crear una asignación: todo en verde](transporte-escolar/capturas/postman-1.webp) | ![Buscar y editar con 200, sin token 401, datos inválidos 400 y ruta llena 409](transporte-escolar/capturas/postman-2.webp) |
+| ![Código repetido 409, id inexistente 404, eliminar sin ser administrador 403 y WSDL 200](transporte-escolar/capturas/postman-3.webp) | ![SOAP con un código existente, los dos SOAP Fault, eliminar con 204 y el 404 final](transporte-escolar/capturas/postman-4.webp) |
+
+
 ```mermaid
 flowchart LR
     F["Frontend React<br/>:5173"] -- "JSON + Bearer<br/>/api/v1" --> B["Backend Spring Boot<br/>Servlets :8080"]
