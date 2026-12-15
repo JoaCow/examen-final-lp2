@@ -80,7 +80,7 @@ Lo que cada servlet hace a mano (y que en un framework REST haría Spring):
 | Comprobar `Authorization: Bearer <token>` | `ServletApi.autenticar` |
 | Revisar `Content-Type`, leer el JSON y validar el DTO | `ServletApi.leerJson` (JsonMapper + Validator) |
 | Elegir el código de estado y escribir cabeceras y JSON | `ServletApi.responder`, `responderCreado`, `responderSinContenido` |
-| Convertir errores en 400/401/404/405/409/415/500 | `ServletApi.service` |
+| Convertir errores en 400/401/403/404/405/409/415/500 | `ServletApi.service` |
 | Registrar el servlet en una URL (el antiguo `web.xml`) | `config/*ServletConfig` con `ServletRegistrationBean` |
 | CORS (y la consulta previa `OPTIONS` del navegador) | `CorsConfig` (un filtro) |
 
@@ -361,14 +361,14 @@ defina la carga de la prueba de estrés.
 
 Login sencillo hecho a mano, sin Spring Security ni librerías extra:
 
-1. **Crear cuenta o iniciar sesión** devuelve un **token** aleatorio (256 bits) y su fecha de vencimiento:
+1. **Crear cuenta o iniciar sesión** devuelve un **JWT** firmado (HMAC-SHA256, `FirmadorJwt`) y su fecha de vencimiento:
 
    ```json
-   { "token": "kQ3…", "expiraEn": "2026-11-24T16:58:14Z",
+   { "token": "eyJ…", "expiraEn": "2026-11-24T16:58:14Z",
      "usuario": { "id": 1, "usuario": "joaquin", "nombre": "Joaquín" } }
    ```
 
-2. El cliente (web o móvil) lo envía en cada petición: `Authorization: Bearer kQ3…`.
+2. El cliente (web o móvil) lo envía en cada petición: `Authorization: Bearer eyJ…`.
 3. Cada servlet llama a `ServletApi.autenticar`, que lee la cabecera y valida el token con
    `ValidadorSesiones`; con el `UsuarioAutenticado` que devuelve, el servlet trabaja solo con sus datos.
 4. `POST /auth/logout` borra la sesión. Las sesiones vencen a los 7 días (`app.sesion.duracion-dias`).

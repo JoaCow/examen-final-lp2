@@ -4,6 +4,9 @@ Proyecto personal de **Lenguaje de Programación 2** (ITQ, Desarrollo de Softwar
 Aplicación web para llevar la cuenta de **ingresos y gastos personales**, con un servicio SOAP que recibe datos de un
 sistema externo (un banco simulado).
 
+> **Examen final, tema 10 (Transporte escolar):** está en el módulo `transporte`. Cómo levantarlo, los usuarios de prueba
+> por rol y las peticiones están en [`transporte-escolar/README.md`](transporte-escolar/README.md).
+
 ```mermaid
 flowchart LR
     F["Frontend React<br/>:5173"] -- "JSON + Bearer<br/>/api/v1" --> B["Backend Spring Boot<br/>Servlets :8080"]
@@ -26,6 +29,7 @@ Las dos entradas llaman al **mismo `MovimientoService`**, así que las reglas no
 ├── simulador-banco/  Pantalla del sistema externo: una página HTML que consume el SOAP
 ├── bd/bd.sql         Tablas, restricciones, índice y semilla
 ├── docs/             Modelo entidad-relación
+├── transporte-escolar/  Examen final: bd.sql, colección de Postman y README del módulo
 ├── postman/          Colección con las peticiones JSON y SOAP
 ├── pruebas-estres/   Prueba de estrés del SOAP (2 000 a 100 000 movimientos) y sus resultados
 └── IA.md             Declaración de uso de inteligencia artificial
@@ -43,6 +47,18 @@ createdb control_gastos
 
 ```bash
 psql -d control_gastos -v ON_ERROR_STOP=1 -f bd/bd.sql
+```
+
+Si tu base es anterior a los roles, actualízala (no borra nada; también crea los usuarios de prueba):
+
+```bash
+psql -d control_gastos -v ON_ERROR_STOP=1 -f bd/roles.sql
+```
+
+El back no arranca sin las tablas del módulo de transporte:
+
+```bash
+psql -d control_gastos -v ON_ERROR_STOP=1 -f transporte-escolar/bd.sql
 ```
 
 La conexión se configura con variables de entorno (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`; ver
@@ -91,12 +107,15 @@ Postman: **Import** → `postman/Control-Gastos.postman_collection.json` y ejecu
 
 ## Códigos HTTP
 
-`201` + `Location` al crear · `204` al eliminar · `400` datos inválidos · `401` sin sesión · `404` no existe ·
+`201` + `Location` al crear · `204` al eliminar · `400` datos inválidos · `401` sin sesión ·
+`403` el rol no lo permite · `404` no existe ·
 `409` duplicado o regla violada.
 
 ## Seguridad
 
 - Contraseñas cifradas con PBKDF2 (600 000 iteraciones); de los tokens solo se guarda su hash SHA-256.
+- La sesión es un **JWT** firmado con HMAC-SHA256 (`JWT_SECRETO`). Al salir se borra su fila en `sesiones` y deja de valer.
+- Roles ADMIN y USUARIO: el registro siempre crea USUARIO, y el rol se lee de la base en cada petición, no del token.
 - Ninguna credencial en el código: la conexión sale de variables de entorno y `.env` está en `.gitignore`.
 - CORS solo para el frontend (5173) y el simulador (5174).
 - Cada usuario ve solo sus datos: pedir un movimiento ajeno responde 404.

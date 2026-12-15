@@ -1,6 +1,69 @@
 # Declaración de uso de inteligencia artificial
 
+Examen final de LP2, tema 10: **Transporte escolar**. Al final está la declaración anterior, la del proyecto base.
+
+> Los apartados marcados con **PENDIENTE** los completa Joaquín con sus palabras: la IA no puede saber ni inventar lo que
+> él hizo por su cuenta.
+
 ## 1. Herramientas y versión
+
+**Claude Code** (pestaña Code de la app de escritorio de Claude, de Anthropic) con el modelo **Claude Opus 5.5**
+(`claude-opus-5-5`), el 15 de diciembre de 2026.
+
+## 2. Para qué la usé
+
+- Analizar el PDF del examen y comparar mis proyectos para elegir la base.
+- Preparar la base (commit `base-examen`): sesión con JWT, roles ADMIN y USUARIO y respuesta 403.
+- Escribir el módulo de transporte: `bd.sql`, API REST, regla del cupo, SOAP, pantalla en React, pruebas, colección de
+  Postman y documentación.
+- Crear el repositorio y los commits.
+
+## 3. Prompts principales (copiados tal como los escribí)
+
+1. > analiza el documento, mi tema es el 10
+2. > no entiendo lo que dispone el profe, porque usar la base del control de gastos en vez de hacer todo de acuerdo al tema desde cero, y aunque si al control de gastos solo le falta roles y 403
+3. > ok comienza con la actividad, usemos jwt, veras que el tema es transporte escolar: asignacion a rutas
+4. > entonces este examen subelo a su propio repo en github el nombre estaba en el documento no me acuerdo cual
+
+## 4. Qué partes fueron asistidas por IA
+
+**Todo el código del módulo lo generó la IA**, igual que sus pruebas, el `bd.sql`, la colección de Postman y este documento.
+
+## 5. Qué modifiqué del código generado
+
+**PENDIENTE:** un ejemplo concreto de algo que Joaquín haya cambiado, con el antes y el después.
+
+## 6. Cómo se verificó
+
+Lo ejecutó la IA el 15 de diciembre de 2026:
+
+- 147 pruebas automáticas del back, sin fallos.
+- Las 21 peticiones de la colección contra el servidor y PostgreSQL: 200, 201, 204, 400, 401, 403, 404, 409 y SOAP Fault.
+- En `psql`, 7 sentencias inválidas (capacidad 4, nombre repetido, estado inexistente, pensión 0, código repetido, ruta
+  inexistente y teléfono corto): la base rechazó todas.
+- 10 peticiones simultáneas por el último cupo de una ruta: una recibió 201 y las otras nueve, 409.
+- En el navegador: errores por campo, Guardar deshabilitado, el 409 visible, y crear, editar y eliminar.
+
+**PENDIENTE:** qué probó Joaquín personalmente en Postman o SoapUI, `psql` y el front.
+
+## 7. Un error o limitación de la IA
+
+**PENDIENTE:** un error que Joaquín haya detectado y cómo lo corrigió.
+
+## 8. Qué decidí y escribí sin IA
+
+- Decidí usar **JWT** para la sesión.
+- Decidí publicar el examen en un repositorio propio y privado.
+
+**PENDIENTE:** qué código o texto escribió Joaquín sin IA.
+
+---
+
+# Declaración del proyecto base (Control de Gastos)
+
+Es la declaración que ya tenía el proyecto antes del examen.
+
+### 1. Herramientas y versión
 
 | | |
 |---|---|
@@ -8,7 +71,7 @@
 | Modelo | Claude Opus (la última sesión, de diciembre de 2026, con **Claude Opus 5.5**, `claude-opus-5-5`) |
 | Período | Del 17 de noviembre al 12 de diciembre de 2026 |
 
-## 2. Para qué la usé
+### 2. Para qué la usé
 
 - Generar el backend (Servlets, servicios, repositorios, DTO, validación y manejo de errores) y el frontend en React.
 - Explicarme las diapositivas de clase (S14, S15, S22, S25) y aplicarlas al proyecto.
@@ -16,7 +79,7 @@
 - Redactar el borrador de esta sección 6 y de la conclusión del README a partir de lo que hice y decidí.
 - Revisar la seguridad: versiones sin vulnerabilidades, que no se suban credenciales y que la API no filtre datos.
 
-## 3. Prompts principales (copiados tal como los escribí)
+### 3. Prompts principales (copiados tal como los escribí)
 
 1. > Control de gastos app web y futura app mobil, se va usar java spring, por ahora crud, primero backend
 
@@ -32,7 +95,7 @@
 
    > bien prosigue la prueba sera: Saturar los datos con  2 mil, 5 mil,10k,20k,50k,100k
 
-## 4. Qué generó la IA y qué cambié yo
+### 4. Qué generó la IA y qué cambié yo
 
 **Lo generó la IA:** casi todo el código del backend y del frontend, las pruebas unitarias, la colección de Postman,
 el `bd.sql`, el simulador del banco y los README.
@@ -51,7 +114,7 @@ el `bd.sql`, el simulador del banco y los README.
 La IA había puesto los servlets sin separar el controlador. Le pedí reorganizarlo como el profesor y desde entonces cada
 módulo tiene `controller`, `service`, `repository`, `dto` y `model`.
 
-## 5. Un error de la IA que detecté y cómo se corrigió
+### 5. Un error de la IA que detecté y cómo se corrigió
 
 - **Faltaba MVC (lo detecté yo):** como se explica arriba, los servlets no tenían una capa de controlador clara.
   Se corrigió reorganizando cada módulo en capas.
@@ -61,7 +124,7 @@ módulo tiene `controller`, `service`, `repository`, `dto` y `model`.
 - **Ruta de Java equivocada en el README:** los comandos apuntaban a una versión de Java que ya no estaba instalada en
   mi Mac nueva. Se corrigió al preparar la entrega.
 
-## 6. Qué partes escribí sin IA
+### 6. Qué partes escribí sin IA
 
 La mayor parte del código la generó la IA. Lo que hice yo sin IA fue:
 
