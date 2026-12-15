@@ -117,6 +117,9 @@ Una ruta no puede tener más asignaciones **ACTIVAS** que su capacidad; si está
 En Postman: **Import** → `Transporte-Escolar.postman_collection.json` → **Run collection**. Son 21 peticiones en orden, que
 incluyen el 400, 401, 403, 404, 409 y los dos SOAP Fault. Necesita la semilla recién cargada (paso 3).
 
+Para ver el **JWT**, envía «Entrar como administrador» y abre la vista **Visualize** de la respuesta: muestra el token, su
+contenido (usuario, rol y vencimiento) y la firma.
+
 La ruta «Norte - Carcelén» viene llena a propósito (5 de 5): crear ahí una asignación activa provoca el 409 al instante.
 El 403 se prueba con Postman, porque el front no le muestra «Eliminar» al usuario común.
 

@@ -27,6 +27,10 @@ const PANTALLAS: Record<Pestana, ComponentType> = {
   transporte: TransportePagina,
 }
 
+/** Nombre e ícono del encabezado: el transporte escolar es un módulo aparte de los gastos. */
+const MARCA_GASTOS = { logo: '$', nombre: 'Control de Gastos' }
+const MARCA_TRANSPORTE = { logo: '🚌', nombre: 'Transporte Escolar' }
+
 /** La pestaña que indica la URL: `/#/transporte` abre Transporte escolar. Sin ruta conocida, Movimientos. */
 function pestanaDeLaUrl(): Pestana {
   const ruta = window.location.hash.replace('#/', '')
@@ -37,6 +41,7 @@ function pestanaDeLaUrl(): Pestana {
 function AppConSesion({ usuario, onSalir }: { usuario: Usuario; onSalir: () => void }) {
   const [pestana, setPestana] = useState<Pestana>(pestanaDeLaUrl)
   const Pantalla = PANTALLAS[pestana]
+  const marca = pestana === 'transporte' ? MARCA_TRANSPORTE : MARCA_GASTOS
 
   // Al cambiar la URL (un clic en las pestañas, o Atrás y Adelante del navegador) cambia la pantalla.
   useEffect(() => {
@@ -50,9 +55,9 @@ function AppConSesion({ usuario, onSalir }: { usuario: Usuario; onSalir: () => v
       <header className="encabezado">
         <h1 className="encabezado__titulo">
           <span className="encabezado__logo" aria-hidden="true">
-            $
+            {marca.logo}
           </span>
-          Control de Gastos
+          {marca.nombre}
         </h1>
         <nav className="pestanas" aria-label="Secciones">
           {PESTANAS.map(({ id, etiqueta }) => (

@@ -47,7 +47,34 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Responde 200', () => pm.response.to.have.status(200));",
-                  "pm.collectionVariables.set('token_admin', pm.response.json().token);"
+                  "pm.collectionVariables.set('token_admin', pm.response.json().token);",
+                  "",
+                  "// Un JWT son 3 partes separadas por puntos: cabecera.contenido.firma",
+                  "const token = pm.response.json().token;",
+                  "const partes = token.split('.');",
+                  "pm.test('El token es un JWT de 3 partes', () => pm.expect(partes.length).to.equal(3));",
+                  "",
+                  "// Las 2 primeras solo están en Base64: cualquiera las puede leer, pero nadie las puede cambiar sin romper la firma.",
+                  "const abrir = (parte) => JSON.parse(atob(parte.replace(/-/g, '+').replace(/_/g, '/')));",
+                  "const cabecera = abrir(partes[0]);",
+                  "const contenido = abrir(partes[1]);",
+                  "pm.test('El token lleva el usuario y su rol', () => pm.expect(contenido).to.include.keys('usuario', 'rol', 'exp'));",
+                  "console.log('Token JWT:', token);",
+                  "console.log('Contenido:', contenido);",
+                  "",
+                  "// Se ve en la respuesta, en la vista Visualize.",
+                  "pm.visualizer.set(`",
+                  "  <style>body{font-family:Arial;padding:16px} pre{background:#f4f4f4;color:#222;padding:10px;white-space:pre-wrap;word-break:break-all}</style>",
+                  "  <h2>Token JWT</h2><pre>{{token}}</pre>",
+                  "  <h3>1. Cabecera</h3><pre>{{cabecera}}</pre>",
+                  "  <h3>2. Contenido</h3><pre>{{contenido}}</pre>",
+                  "  <p>Vence: <b>{{vence}}</b></p>",
+                  "  <h3>3. Firma (HMAC-SHA256)</h3><pre>{{firma}}</pre>`, {",
+                  "  token, firma: partes[2],",
+                  "  cabecera: JSON.stringify(cabecera, null, 2),",
+                  "  contenido: JSON.stringify(contenido, null, 2),",
+                  "  vence: new Date(contenido.exp * 1000).toLocaleString('es-EC'),",
+                  "});"
                 ]
               }
             }
@@ -84,7 +111,34 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Responde 200', () => pm.response.to.have.status(200));",
-                  "pm.collectionVariables.set('token_usuario', pm.response.json().token);"
+                  "pm.collectionVariables.set('token_usuario', pm.response.json().token);",
+                  "",
+                  "// Un JWT son 3 partes separadas por puntos: cabecera.contenido.firma",
+                  "const token = pm.response.json().token;",
+                  "const partes = token.split('.');",
+                  "pm.test('El token es un JWT de 3 partes', () => pm.expect(partes.length).to.equal(3));",
+                  "",
+                  "// Las 2 primeras solo están en Base64: cualquiera las puede leer, pero nadie las puede cambiar sin romper la firma.",
+                  "const abrir = (parte) => JSON.parse(atob(parte.replace(/-/g, '+').replace(/_/g, '/')));",
+                  "const cabecera = abrir(partes[0]);",
+                  "const contenido = abrir(partes[1]);",
+                  "pm.test('El token lleva el usuario y su rol', () => pm.expect(contenido).to.include.keys('usuario', 'rol', 'exp'));",
+                  "console.log('Token JWT:', token);",
+                  "console.log('Contenido:', contenido);",
+                  "",
+                  "// Se ve en la respuesta, en la vista Visualize.",
+                  "pm.visualizer.set(`",
+                  "  <style>body{font-family:Arial;padding:16px} pre{background:#f4f4f4;color:#222;padding:10px;white-space:pre-wrap;word-break:break-all}</style>",
+                  "  <h2>Token JWT</h2><pre>{{token}}</pre>",
+                  "  <h3>1. Cabecera</h3><pre>{{cabecera}}</pre>",
+                  "  <h3>2. Contenido</h3><pre>{{contenido}}</pre>",
+                  "  <p>Vence: <b>{{vence}}</b></p>",
+                  "  <h3>3. Firma (HMAC-SHA256)</h3><pre>{{firma}}</pre>`, {",
+                  "  token, firma: partes[2],",
+                  "  cabecera: JSON.stringify(cabecera, null, 2),",
+                  "  contenido: JSON.stringify(contenido, null, 2),",
+                  "  vence: new Date(contenido.exp * 1000).toLocaleString('es-EC'),",
+                  "});"
                 ]
               }
             }
