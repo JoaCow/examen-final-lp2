@@ -53,7 +53,10 @@ function validar(valores: Valores): Errores {
       ? undefined
       : 'El teléfono debe tener 10 dígitos',
     fechaInicio: valores.fechaInicio ? undefined : 'La fecha de inicio es obligatoria',
-    pension: errorDeMonto(valores.pension, DIGITOS_ENTEROS_PENSION),
+    pension:
+        parsearMonto(valores.pension) === 0
+            ? 'La pensión debe ser mayor que cero'
+            : errorDeMonto(valores.pension, DIGITOS_ENTEROS_PENSION),
     rutaId: valores.rutaId ? undefined : 'Elige una ruta',
   }
 }

@@ -30,8 +30,23 @@ Examen final de LP2, tema 10: **Transporte escolar**. Al final está la declarac
 
 ## 5. Qué modifiqué del código generado
 
-No edité el código a mano: pedí los cambios y la IA los aplicó. El principal fue pasar el módulo de Servlets a
-`@RestController`, después de consultarlo con el docente:
+**Cambio 1, aplicado por mí en el editor.** En `frontend/src/transporte/AsignacionFormulario.tsx`, función `validar`. Al
+escribir 0 en Pensión, el mensaje hablaba de «El monto», porque reutilizaba la validación de los gastos. La IA señaló el
+detalle y me propuso el código; yo lo apliqué:
+
+```tsx
+// Antes: «El monto debe ser mayor que cero»
+pension: errorDeMonto(valores.pension, DIGITOS_ENTEROS_PENSION),
+
+// Después: «La pensión debe ser mayor que cero»
+pension:
+  parsearMonto(valores.pension) === 0
+    ? 'La pensión debe ser mayor que cero'
+    : errorDeMonto(valores.pension, DIGITOS_ENTEROS_PENSION),
+```
+
+**Cambio 2, pedido por mí y aplicado por la IA.** Pasar el módulo de Servlets a `@RestController`, después de consultarlo
+con el docente:
 
 | Antes (lo que propuso la IA) | Después (lo que pedí) |
 |---|---|
@@ -52,7 +67,8 @@ Lo ejecutó la IA el 15 de diciembre de 2026, y lo repitió después del cambio 
 - En `psql`, 7 sentencias inválidas (capacidad 4, nombre repetido, estado inexistente, pensión 0, código repetido, ruta
   inexistente y teléfono corto): la base rechazó todas.
 - 10 peticiones simultáneas por el último cupo de una ruta: una recibió 201 y las otras nueve, 409.
-- En el navegador: errores por campo, Guardar deshabilitado, el 409 visible, y crear, editar y eliminar.
+- En el navegador: errores por campo, Guardar deshabilitado, el 409 visible, y crear, editar y eliminar. Después del cambio
+  de la pensión se repitió el formulario: mensaje nuevo con 0, Guardar deshabilitado y el 409 de la ruta llena.
 
 Yo ejecuté en la terminal `bd/roles.sql` y `transporte-escolar/bd.sql` sobre mi base, y los dos corrieron sin errores.
 
@@ -68,7 +84,8 @@ solo vale `@RestController` y pedí el cambio. Se comprobó repitiendo las 21 pe
 - Decidí publicar el examen en un repositorio propio y privado.
 - Consulté con el docente qué tecnología aceptaba y decidí el cambio a `@RestController`.
 
-**Código:** no escribí código del módulo sin IA.
+**Código:** no escribí código del módulo sin IA. El cambio de la pensión (apartado 5) lo apliqué yo, pero a partir de una
+propuesta de la IA.
 
 ---
 
