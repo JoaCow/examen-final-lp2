@@ -1,5 +1,6 @@
 package edu.uio.controlgastos.shared.soap;
 
+import edu.uio.controlgastos.shared.exception.AccesoDenegadoException;
 import edu.uio.controlgastos.shared.exception.ConflictoException;
 import edu.uio.controlgastos.shared.exception.DatosInvalidosException;
 import edu.uio.controlgastos.shared.exception.NoAutenticadoException;
@@ -35,7 +36,7 @@ import org.springframework.http.HttpStatus;
  *       que trae el sobre SOAP (el mismo token que usa la API JSON).</li>
  *   <li><b>Errores:</b> {@link #atender} convierte las excepciones del negocio en un
  *       <i>SOAP Fault</i>. En SOAP 1.1 todo error viaja con HTTP 500; para que el cliente sepa qué
- *       pasó, el {@code detail} lleva el código HTTP equivalente (400, 401, 404, 409) y los
+ *       pasó, el {@code detail} lleva el código HTTP equivalente (400, 401, 403, 404, 409) y los
  *       errores por campo.</li>
  * </ul>
  */
@@ -73,6 +74,8 @@ public final class SoapApi {
             throw falla(CODIGO_CLIENTE, HttpStatus.BAD_REQUEST, e.getMessage(), Map.of());
         } catch (NoAutenticadoException e) {
             throw falla(CODIGO_CLIENTE, HttpStatus.UNAUTHORIZED, e.getMessage(), Map.of());
+        } catch (AccesoDenegadoException e) {
+            throw falla(CODIGO_CLIENTE, HttpStatus.FORBIDDEN, e.getMessage(), Map.of());
         } catch (RecursoNoEncontradoException e) {
             throw falla(CODIGO_CLIENTE, HttpStatus.NOT_FOUND, e.getMessage(), Map.of());
         } catch (ConflictoException e) {

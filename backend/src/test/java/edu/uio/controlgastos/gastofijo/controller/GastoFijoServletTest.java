@@ -21,6 +21,7 @@ import edu.uio.controlgastos.gastofijo.model.Frecuencia;
 import edu.uio.controlgastos.gastofijo.model.MedioPago;
 import edu.uio.controlgastos.gastofijo.service.GastoFijoService;
 import edu.uio.controlgastos.shared.exception.ConflictoException;
+import edu.uio.controlgastos.shared.seguridad.Rol;
 import edu.uio.controlgastos.shared.seguridad.UsuarioAutenticado;
 import edu.uio.controlgastos.shared.seguridad.ValidadorSesiones;
 import java.math.BigDecimal;
@@ -44,7 +45,7 @@ import tools.jackson.databind.JsonNode;
 class GastoFijoServletTest {
 
     private static final String RUTA = GastoFijoServlet.RUTA;
-    private static final UsuarioAutenticado USUARIO = new UsuarioAutenticado(10L, "ana", "Ana");
+    private static final UsuarioAutenticado USUARIO = new UsuarioAutenticado(10L, "ana", "Ana", Rol.USUARIO);
     private static final LocalDate FECHA_FUTURA = LocalDate.now().plusDays(10);
     private static final GastoFijoResponse ARRIENDO = new GastoFijoResponse(
             1L, "Arriendo", new BigDecimal("250.00"), Frecuencia.MENSUAL, MedioPago.TRANSFERENCIA, FECHA_FUTURA);

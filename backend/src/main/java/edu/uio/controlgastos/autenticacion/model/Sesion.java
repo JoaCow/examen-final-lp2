@@ -9,7 +9,8 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 
 /**
- * Modelo: una sesión abierta (por ejemplo, en el navegador o en el celular).
+ * Modelo: una sesión abierta (por ejemplo, en el navegador o en el celular). El JWT ya dice quién
+ * es y cuándo vence; esta fila existe para poder anularlo antes de tiempo al cerrar sesión.
  * Se guarda el hash SHA-256 del token, no el token: si alguien lee la base de datos,
  * no puede usar esos valores para entrar.
  */
@@ -45,10 +46,6 @@ public class Sesion {
         this.usuarioId = usuarioId;
         this.creadaEn = creadaEn;
         this.expiraEn = expiraEn;
-    }
-
-    public boolean vencioEn(Instant momento) {
-        return !momento.isBefore(expiraEn);
     }
 
     public Long getId() {

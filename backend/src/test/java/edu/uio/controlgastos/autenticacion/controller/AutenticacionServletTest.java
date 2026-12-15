@@ -19,6 +19,7 @@ import edu.uio.controlgastos.autenticacion.dto.SesionResponse;
 import edu.uio.controlgastos.autenticacion.dto.UsuarioResponse;
 import edu.uio.controlgastos.autenticacion.service.AutenticacionService;
 import edu.uio.controlgastos.shared.exception.NoAutenticadoException;
+import edu.uio.controlgastos.shared.seguridad.Rol;
 import edu.uio.controlgastos.shared.seguridad.UsuarioAutenticado;
 import edu.uio.controlgastos.shared.seguridad.ValidadorSesiones;
 import java.time.Instant;
@@ -36,7 +37,7 @@ class AutenticacionServletTest {
 
     private static final String RUTA = AutenticacionServlet.RUTA;
     private static final SesionResponse SESION = new SesionResponse(
-            "token-nuevo", Instant.parse("2026-11-24T15:00:00Z"), new UsuarioResponse(10L, "ana", "Ana"));
+            "token-nuevo", Instant.parse("2026-11-24T15:00:00Z"), new UsuarioResponse(10L, "ana", "Ana", Rol.USUARIO));
 
     @Mock
     private AutenticacionService service;
@@ -91,7 +92,7 @@ class AutenticacionServletTest {
 
     @Test
     void yoSinTokenDevuelve401YConTokenDevuelveElUsuario() throws Exception {
-        when(validadorSesiones.validar(TOKEN)).thenReturn(new UsuarioAutenticado(10L, "ana", "Ana"));
+        when(validadorSesiones.validar(TOKEN)).thenReturn(new UsuarioAutenticado(10L, "ana", "Ana", Rol.USUARIO));
 
         MockHttpServletResponse sinToken = ejecutar(servlet, peticion("GET", RUTA, "/yo"));
         MockHttpServletResponse conSesion = ejecutar(servlet, conToken(peticion("GET", RUTA, "/yo")));
@@ -103,7 +104,7 @@ class AutenticacionServletTest {
 
     @Test
     void logoutCierraLaSesionDelToken() throws Exception {
-        when(validadorSesiones.validar(TOKEN)).thenReturn(new UsuarioAutenticado(10L, "ana", "Ana"));
+        when(validadorSesiones.validar(TOKEN)).thenReturn(new UsuarioAutenticado(10L, "ana", "Ana", Rol.USUARIO));
 
         MockHttpServletResponse respuesta = ejecutar(servlet, conToken(peticion("POST", RUTA, "/logout")));
 

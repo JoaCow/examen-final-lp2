@@ -1,7 +1,10 @@
 package edu.uio.controlgastos.autenticacion.model;
 
+import edu.uio.controlgastos.shared.seguridad.Rol;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -44,6 +47,11 @@ public class Usuario {
     @Column(name = "contrasena_hash", nullable = false)
     private String contrasenaHash;
 
+    /** Toda cuenta nueva es USUARIO: el registro es público y nadie puede nombrarse administrador. */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    private Rol rol = Rol.USUARIO;
+
     @Column(name = "creado_en", nullable = false)
     private Instant creadoEn;
 
@@ -77,6 +85,10 @@ public class Usuario {
 
     public String getContrasenaHash() {
         return contrasenaHash;
+    }
+
+    public Rol getRol() {
+        return rol;
     }
 
     public Instant getCreadoEn() {

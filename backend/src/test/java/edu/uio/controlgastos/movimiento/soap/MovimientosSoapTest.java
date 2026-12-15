@@ -14,6 +14,7 @@ import edu.uio.controlgastos.movimiento.dto.MovimientoRequest;
 import edu.uio.controlgastos.movimiento.dto.MovimientoResponse;
 import edu.uio.controlgastos.movimiento.service.MovimientoService;
 import edu.uio.controlgastos.shared.response.Pagina;
+import edu.uio.controlgastos.shared.seguridad.Rol;
 import edu.uio.controlgastos.shared.seguridad.UsuarioAutenticado;
 import edu.uio.controlgastos.shared.seguridad.ValidadorSesiones;
 import edu.uio.controlgastos.shared.soap.SoapApi;
@@ -49,7 +50,7 @@ import org.w3c.dom.NodeList;
 class MovimientosSoapTest {
 
     private static final String TOKEN = "token-soap";
-    private static final UsuarioAutenticado USUARIO = new UsuarioAutenticado(10L, "ana", "Ana");
+    private static final UsuarioAutenticado USUARIO = new UsuarioAutenticado(10L, "ana", "Ana", Rol.USUARIO);
     private static final LocalDate FECHA = LocalDate.of(2026, 12, 1);
     private static final MovimientoResponse ALMUERZO = new MovimientoResponse(
             5L, new BigDecimal("3.50"), FECHA, "Almuerzo", TipoMovimiento.GASTO, 1L, "Comida");

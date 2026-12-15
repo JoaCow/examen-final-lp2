@@ -17,6 +17,7 @@ import edu.uio.controlgastos.shared.util.Textos;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -30,7 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>La cédula debe ser una cédula ecuatoriana válida ({@link CedulaEcuatoriana}) y no repetirse:
  *       una cuenta por persona.</li>
  *   <li>El nombre de usuario no se repite (se guarda en minúsculas).</li>
- *   <li>Al registrarse o entrar se crea una sesión con un token que dura {@code app.sesion.duracion-dias}.</li>
+ *   <li>Al registrarse o entrar se crea una sesión con un JWT ({@link FirmadorJwt}) que dura
+ *       {@code app.sesion.duracion-dias}.</li>
  *   <li>Si el usuario o la contraseña no coinciden, el mensaje no dice cuál de los dos falló.</li>
  *   <li>El primer usuario que se registra recibe los datos creados antes del login.</li>
  * </ul>
@@ -48,6 +50,7 @@ public class AutenticacionServiceImpl implements AutenticacionService, Validador
     private final UsuarioRepository usuarios;
     private final SesionRepository sesiones;
     private final CifradorContrasenas cifrador;
+    private final FirmadorJwt jwt;
     private final List<DatosSinDueno> datosSinDueno;
     private final Clock reloj;
     private final Duration duracionSesion;
@@ -56,12 +59,14 @@ public class AutenticacionServiceImpl implements AutenticacionService, Validador
             UsuarioRepository usuarios,
             SesionRepository sesiones,
             CifradorContrasenas cifrador,
+            FirmadorJwt jwt,
             List<DatosSinDueno> datosSinDueno,
             Clock reloj,
             @Value("${app.sesion.duracion-dias:7}") long diasSesion) {
         this.usuarios = usuarios;
         this.sesiones = sesiones;
         this.cifrador = cifrador;
+        this.jwt = jwt;
         this.datosSinDueno = datosSinDueno;
         this.reloj = reloj;
         this.duracionSesion = Duration.ofDays(diasSesion);
@@ -103,27 +108,35 @@ public class AutenticacionServiceImpl implements AutenticacionService, Validador
         sesiones.deleteByTokenHash(Tokens.hash(token));
     }
 
-    /** Si la sesión venció se borra; por eso no se deshace el borrado aunque se lance la excepción. */
+    /**
+     * Tres pasos: la firma del JWT es correcta, no venció y la sesión no se cerró. El rol sale de la
+     * base de datos y no del token: si se lo quitan a alguien, deja de ser administrador al instante.
+     * Si la sesión venció se borra; por eso no se deshace el borrado aunque se lance la excepción.
+     */
     @Override
     @Transactional(noRollbackFor = NoAutenticadoException.class)
     public UsuarioAutenticado validar(String token) {
-        Sesion sesion = sesiones.findByTokenHash(Tokens.hash(token))
-                .orElseThrow(() -> new NoAutenticadoException(SESION_INVALIDA));
-        if (sesion.vencioEn(Instant.now(reloj))) {
-            sesiones.delete(sesion);
+        FirmadorJwt.Contenido contenido = jwt.leer(token);
+        if (contenido.vencioEn(Instant.now(reloj))) {
+            sesiones.deleteByTokenHash(Tokens.hash(token));
             throw new NoAutenticadoException(SESION_INVALIDA);
         }
-        Usuario usuario = usuarios.findById(sesion.getUsuarioId())
+        if (!sesiones.existsByTokenHash(Tokens.hash(token))) {
+            throw new NoAutenticadoException(SESION_INVALIDA);
+        }
+        Usuario usuario = usuarios.findById(contenido.usuarioId())
                 .orElseThrow(() -> new NoAutenticadoException(SESION_INVALIDA));
-        return new UsuarioAutenticado(usuario.getId(), usuario.getUsuario(), usuario.getNombre());
+        return new UsuarioAutenticado(usuario.getId(), usuario.getUsuario(), usuario.getNombre(), usuario.getRol());
     }
 
     private SesionResponse abrirSesion(Usuario usuario) {
-        String token = Tokens.generar();
-        Instant ahora = Instant.now(reloj);
+        // El JWT guarda las fechas en segundos; se recortan para que el token y la base digan lo mismo.
+        Instant ahora = Instant.now(reloj).truncatedTo(ChronoUnit.SECONDS);
         Instant expiraEn = ahora.plus(duracionSesion);
+        String token = jwt.generar(usuario, ahora, expiraEn);
         sesiones.save(new Sesion(Tokens.hash(token), usuario.getId(), ahora, expiraEn));
-        UsuarioResponse datosUsuario = new UsuarioResponse(usuario.getId(), usuario.getUsuario(), usuario.getNombre());
+        UsuarioResponse datosUsuario = new UsuarioResponse(
+                usuario.getId(), usuario.getUsuario(), usuario.getNombre(), usuario.getRol());
         return new SesionResponse(token, expiraEn, datosUsuario);
     }
 

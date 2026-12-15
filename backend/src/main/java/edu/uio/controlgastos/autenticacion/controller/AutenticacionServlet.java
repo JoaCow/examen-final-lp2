@@ -63,7 +63,7 @@ public class AutenticacionServlet extends ServletApi {
         }
         UsuarioAutenticado usuario = autenticar(peticion);
         responder(respuesta, HttpServletResponse.SC_OK,
-                new UsuarioResponse(usuario.id(), usuario.usuario(), usuario.nombre()));
+                new UsuarioResponse(usuario.id(), usuario.usuario(), usuario.nombre(), usuario.rol()));
     }
 
     @Override

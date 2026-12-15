@@ -25,6 +25,7 @@ import edu.uio.controlgastos.movimiento.service.MovimientoService;
 import edu.uio.controlgastos.shared.exception.NoAutenticadoException;
 import edu.uio.controlgastos.shared.exception.SolicitudInvalidaException;
 import edu.uio.controlgastos.shared.response.Pagina;
+import edu.uio.controlgastos.shared.seguridad.Rol;
 import edu.uio.controlgastos.shared.seguridad.UsuarioAutenticado;
 import edu.uio.controlgastos.shared.seguridad.ValidadorSesiones;
 import java.math.BigDecimal;
@@ -48,7 +49,7 @@ import tools.jackson.databind.JsonNode;
 class MovimientoServletTest {
 
     private static final String RUTA = MovimientoServlet.RUTA;
-    private static final UsuarioAutenticado USUARIO = new UsuarioAutenticado(10L, "ana", "Ana");
+    private static final UsuarioAutenticado USUARIO = new UsuarioAutenticado(10L, "ana", "Ana", Rol.USUARIO);
     private static final LocalDate FECHA = LocalDate.of(2026, 11, 17);
     private static final FiltroMovimientos SIN_FILTROS = new FiltroMovimientos(null, null, null, null, null);
     private static final MovimientoResponse ALMUERZO = new MovimientoResponse(

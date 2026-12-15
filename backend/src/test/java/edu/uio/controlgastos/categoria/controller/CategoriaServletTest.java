@@ -21,6 +21,7 @@ import edu.uio.controlgastos.categoria.model.TipoMovimiento;
 import edu.uio.controlgastos.categoria.service.CategoriaService;
 import edu.uio.controlgastos.shared.exception.ConflictoException;
 import edu.uio.controlgastos.shared.exception.RecursoNoEncontradoException;
+import edu.uio.controlgastos.shared.seguridad.Rol;
 import edu.uio.controlgastos.shared.seguridad.UsuarioAutenticado;
 import edu.uio.controlgastos.shared.seguridad.ValidadorSesiones;
 import java.util.List;
@@ -42,7 +43,7 @@ import tools.jackson.databind.JsonNode;
 class CategoriaServletTest {
 
     private static final String RUTA = CategoriaServlet.RUTA;
-    private static final UsuarioAutenticado USUARIO = new UsuarioAutenticado(10L, "ana", "Ana");
+    private static final UsuarioAutenticado USUARIO = new UsuarioAutenticado(10L, "ana", "Ana", Rol.USUARIO);
 
     @Mock
     private CategoriaService service;

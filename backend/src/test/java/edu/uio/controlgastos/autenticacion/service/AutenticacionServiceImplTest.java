@@ -18,6 +18,7 @@ import edu.uio.controlgastos.autenticacion.repository.UsuarioRepository;
 import edu.uio.controlgastos.shared.exception.ConflictoException;
 import edu.uio.controlgastos.shared.exception.DatosInvalidosException;
 import edu.uio.controlgastos.shared.exception.NoAutenticadoException;
+import edu.uio.controlgastos.shared.seguridad.Rol;
 import edu.uio.controlgastos.shared.seguridad.UsuarioAutenticado;
 import java.time.Clock;
 import java.time.Duration;
@@ -32,6 +33,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Pruebas unitarias del registro, el inicio de sesión y la validación de tokens. */
 @ExtendWith(MockitoExtension.class)
@@ -42,6 +44,9 @@ class AutenticacionServiceImplTest {
     private static final Long ID_USUARIO = 10L;
     /** Cédula válida para las pruebas (no es de una persona real conocida; solo cumple el algoritmo). */
     private static final String CEDULA = "1710034065";
+
+    private static final FirmadorJwt JWT =
+            new FirmadorJwt(JsonMapper.shared(), "secreto-solo-para-pruebas-de-32-o-mas");
 
     @Mock
     private UsuarioRepository usuarios;
@@ -60,7 +65,7 @@ class AutenticacionServiceImplTest {
     void configurar() {
         Clock reloj = Clock.fixed(AHORA, ZoneOffset.UTC);
         service = new AutenticacionServiceImpl(
-                usuarios, sesiones, cifrador, List.of(datosSinDueno), reloj, DIAS_SESION);
+                usuarios, sesiones, cifrador, JWT, List.of(datosSinDueno), reloj, DIAS_SESION);
     }
 
     @Test
@@ -76,7 +81,8 @@ class AutenticacionServiceImplTest {
         assertThat(guardado.getValue().getUsuario()).isEqualTo("joaquin");
         assertThat(guardado.getValue().getNombre()).isEqualTo("Joaquín");
         assertThat(guardado.getValue().getContrasenaHash()).doesNotContain("clave-larga-1");
-        assertThat(sesion.token()).hasSize(43);
+        assertThat(guardado.getValue().getRol()).isEqualTo(Rol.USUARIO);
+        assertThat(JWT.leer(sesion.token()).usuarioId()).isEqualTo(ID_USUARIO);
         assertThat(sesion.expiraEn()).isEqualTo(AHORA.plus(Duration.ofDays(DIAS_SESION)));
         assertThat(sesion.usuario().usuario()).isEqualTo("joaquin");
         verify(datosSinDueno, never()).asignarA(anyLong());
@@ -167,33 +173,36 @@ class AutenticacionServiceImplTest {
     }
 
     @Test
-    void validarDevuelveElUsuarioDeUnaSesionVigente() {
+    void validarDevuelveElUsuarioConElRolQueTieneEnLaBase() {
         Usuario usuario = conId(new Usuario("joaquin", "Joaquín", CEDULA, "hash", AHORA));
-        when(sesiones.findByTokenHash(Tokens.hash("token"))).thenReturn(Optional.of(
-                new Sesion(Tokens.hash("token"), ID_USUARIO, AHORA, AHORA.plusSeconds(60))));
+        String token = JWT.generar(usuario, AHORA, AHORA.plusSeconds(60));
+        ReflectionTestUtils.setField(usuario, "rol", Rol.ADMIN); // Lo nombraron administrador después de entrar.
+        when(sesiones.existsByTokenHash(Tokens.hash(token))).thenReturn(true);
         when(usuarios.findById(ID_USUARIO)).thenReturn(Optional.of(usuario));
 
-        UsuarioAutenticado autenticado = service.validar("token");
+        UsuarioAutenticado autenticado = service.validar(token);
 
-        assertThat(autenticado).isEqualTo(new UsuarioAutenticado(ID_USUARIO, "joaquin", "Joaquín"));
+        assertThat(autenticado).isEqualTo(new UsuarioAutenticado(ID_USUARIO, "joaquin", "Joaquín", Rol.ADMIN));
     }
 
     @Test
     void validarBorraUnaSesionVencidaYLaRechaza() {
-        Sesion vencida = new Sesion(Tokens.hash("token"), ID_USUARIO, AHORA.minusSeconds(120), AHORA);
-        when(sesiones.findByTokenHash(Tokens.hash("token"))).thenReturn(Optional.of(vencida));
+        Usuario usuario = conId(new Usuario("joaquin", "Joaquín", CEDULA, "hash", AHORA));
+        String token = JWT.generar(usuario, AHORA.minusSeconds(120), AHORA);
 
-        assertThatThrownBy(() -> service.validar("token"))
+        assertThatThrownBy(() -> service.validar(token))
                 .isInstanceOf(NoAutenticadoException.class)
                 .hasMessage(AutenticacionServiceImpl.SESION_INVALIDA);
-        verify(sesiones).delete(vencida);
+        verify(sesiones).deleteByTokenHash(Tokens.hash(token));
     }
 
     @Test
-    void validarRechazaUnTokenDesconocido() {
-        when(sesiones.findByTokenHash(any())).thenReturn(Optional.empty());
+    void validarRechazaUnTokenBienFirmadoDeUnaSesionCerrada() {
+        Usuario usuario = conId(new Usuario("joaquin", "Joaquín", CEDULA, "hash", AHORA));
+        String token = JWT.generar(usuario, AHORA, AHORA.plusSeconds(60));
+        when(sesiones.existsByTokenHash(Tokens.hash(token))).thenReturn(false);
 
-        assertThatThrownBy(() -> service.validar("inventado")).isInstanceOf(NoAutenticadoException.class);
+        assertThatThrownBy(() -> service.validar(token)).isInstanceOf(NoAutenticadoException.class);
     }
 
     @Test

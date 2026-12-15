@@ -1,8 +1,12 @@
+/** ADMIN puede eliminar asignaciones; el backend vuelve a comprobarlo (403). */
+export type Rol = 'ADMIN' | 'USUARIO'
+
 /** Datos públicos del usuario (UsuarioResponse). */
 export interface Usuario {
   id: number
   usuario: string
   nombre: string
+  rol: Rol
 }
 
 /** Respuesta al entrar o registrarse (SesionResponse). */

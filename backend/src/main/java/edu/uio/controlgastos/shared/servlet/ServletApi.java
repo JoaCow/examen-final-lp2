@@ -1,5 +1,6 @@
 package edu.uio.controlgastos.shared.servlet;
 
+import edu.uio.controlgastos.shared.exception.AccesoDenegadoException;
 import edu.uio.controlgastos.shared.exception.ConflictoException;
 import edu.uio.controlgastos.shared.exception.DatosInvalidosException;
 import edu.uio.controlgastos.shared.exception.MetodoNoPermitidoException;
@@ -32,7 +33,7 @@ import tools.jackson.core.JacksonException;
  * Base de todos los servlets de la API. Resuelve una sola vez lo que se repetiría en cada uno:
  * <ul>
  *   <li><b>Errores:</b> {@link #service} atrapa las excepciones y las convierte en el código HTTP
- *       y el JSON {@link RespuestaError} que corresponden (400, 401, 404, 405, 409, 415 o 500).</li>
+ *       y el JSON {@link RespuestaError} que corresponden (400, 401, 403, 404, 405, 409, 415 o 500).</li>
  *   <li><b>Sesión:</b> {@link #autenticar} lee {@code Authorization: Bearer} y valida el token.</li>
  *   <li><b>Cuerpo:</b> {@link #leerJson} revisa el Content-Type, convierte el JSON y lo valida.</li>
  *   <li><b>Respuesta:</b> {@link #responder}, {@link #responderCreado} y {@link #responderSinContenido}.</li>
@@ -75,6 +76,8 @@ public abstract class ServletApi extends HttpServlet {
             responderError(peticion, respuesta, HttpStatus.BAD_REQUEST, MENSAJE_JSON_INVALIDO, Map.of());
         } catch (NoAutenticadoException e) {
             responderError(peticion, respuesta, HttpStatus.UNAUTHORIZED, e.getMessage(), Map.of());
+        } catch (AccesoDenegadoException e) {
+            responderError(peticion, respuesta, HttpStatus.FORBIDDEN, e.getMessage(), Map.of());
         } catch (RecursoNoEncontradoException | RutaNoEncontradaException e) {
             responderError(peticion, respuesta, HttpStatus.NOT_FOUND, e.getMessage(), Map.of());
         } catch (MetodoNoPermitidoException e) {

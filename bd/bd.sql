@@ -17,6 +17,8 @@ CREATE TABLE usuarios (
     cedula          VARCHAR(10)  CONSTRAINT uk_usuarios_cedula UNIQUE
                     CONSTRAINT ck_usuarios_cedula CHECK (cedula ~ '^[0-9]{10}$'),
     contrasena_hash VARCHAR(255) NOT NULL,
+    rol             VARCHAR(10)  NOT NULL DEFAULT 'USUARIO'
+                    CONSTRAINT ck_usuarios_rol CHECK (rol IN ('ADMIN', 'USUARIO')),
     creado_en       TIMESTAMP(6) WITH TIME ZONE NOT NULL
 );
 

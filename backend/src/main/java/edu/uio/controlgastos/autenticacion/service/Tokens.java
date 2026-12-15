@@ -7,7 +7,7 @@ import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HexFormat;
 
-/** Genera los tokens de sesión y calcula el hash con el que se guardan en la base. */
+/** Genera los identificadores aleatorios de los JWT y calcula el hash con el que se guardan en la base. */
 final class Tokens {
 
     /** 32 bytes aleatorios = 256 bits: imposible de adivinar. */
