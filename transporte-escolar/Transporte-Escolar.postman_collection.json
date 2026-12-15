@@ -1,0 +1,829 @@
+{
+  "info": {
+    "name": "Transporte escolar (Tema 10)",
+    "description": "Ejecuta la colección completa en orden. Necesita bd/roles.sql y transporte-escolar/bd.sql recién cargados.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8080/api/v1"
+    },
+    {
+      "key": "soap",
+      "value": "http://localhost:8080/ws/asignaciones"
+    },
+    {
+      "key": "token_admin",
+      "value": ""
+    },
+    {
+      "key": "token_usuario",
+      "value": ""
+    },
+    {
+      "key": "ruta_llena",
+      "value": ""
+    },
+    {
+      "key": "ruta_libre",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Entrar con cada rol",
+      "item": [
+        {
+          "name": "Entrar como administrador → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_admin', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"admin.prueba\",\n  \"contrasena\": \"Admin-Prueba-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Entrar como usuario → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_usuario', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"usuario.prueba\",\n  \"contrasena\": \"Usuario-Prueba-10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar rutas (guarda una llena y una libre) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "const rutas = pm.response.json();",
+                  "pm.collectionVariables.set('ruta_llena', rutas.find(r => r.capacidad === 5).id);",
+                  "pm.collectionVariables.set('ruta_libre', rutas.find(r => r.capacidad === 30).id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_usuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/rutas"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. CRUD",
+      "item": [
+        {
+          "name": "Listar asignaciones → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_usuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/asignaciones"
+          }
+        },
+        {
+          "name": "Crear asignación → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('id', pm.response.json().id);",
+                  "pm.test('Trae Location', () => pm.response.to.have.header('Location'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_usuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/asignaciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"ASG-0100\",\n  \"estudianteNombre\": \"Daniela Paredes\",\n  \"representanteTelefono\": \"0991234567\",\n  \"fechaInicio\": \"2027-01-04\",\n  \"pension\": 45.5,\n  \"estado\": \"ACTIVA\",\n  \"rutaId\": {{ruta_libre}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Buscar por id → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_usuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/asignaciones/{{id}}"
+          }
+        },
+        {
+          "name": "Editar asignación → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_usuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/asignaciones/{{id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"ASG-0100\",\n  \"estudianteNombre\": \"Daniela Paredes\",\n  \"representanteTelefono\": \"0991234567\",\n  \"fechaInicio\": \"2027-01-04\",\n  \"pension\": 60,\n  \"estado\": \"SUSPENDIDA\",\n  \"rutaId\": {{ruta_libre}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Errores",
+      "item": [
+        {
+          "name": "Sin token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base}}/asignaciones"
+          }
+        },
+        {
+          "name": "Datos inválidos → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_usuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/asignaciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"ASG-1\",\n  \"estudianteNombre\": \"Daniela Paredes\",\n  \"representanteTelefono\": \"099\",\n  \"fechaInicio\": \"2027-01-04\",\n  \"pension\": 0,\n  \"estado\": \"ACTIVA\",\n  \"rutaId\": {{ruta_libre}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ruta inexistente → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_usuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/asignaciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"ASG-0101\",\n  \"estudianteNombre\": \"Daniela Paredes\",\n  \"representanteTelefono\": \"0991234567\",\n  \"fechaInicio\": \"2027-01-04\",\n  \"pension\": 45.5,\n  \"estado\": \"ACTIVA\",\n  \"rutaId\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ruta llena → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_usuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/asignaciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"ASG-0101\",\n  \"estudianteNombre\": \"Daniela Paredes\",\n  \"representanteTelefono\": \"0991234567\",\n  \"fechaInicio\": \"2027-01-04\",\n  \"pension\": 45.5,\n  \"estado\": \"ACTIVA\",\n  \"rutaId\": {{ruta_llena}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reactivar en una ruta llena → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_usuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/asignaciones/{{id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"ASG-0100\",\n  \"estudianteNombre\": \"Daniela Paredes\",\n  \"representanteTelefono\": \"0991234567\",\n  \"fechaInicio\": \"2027-01-04\",\n  \"pension\": 45.5,\n  \"estado\": \"ACTIVA\",\n  \"rutaId\": {{ruta_llena}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Código repetido → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_usuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/asignaciones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"ASG-0001\",\n  \"estudianteNombre\": \"Daniela Paredes\",\n  \"representanteTelefono\": \"0991234567\",\n  \"fechaInicio\": \"2027-01-04\",\n  \"pension\": 45.5,\n  \"estado\": \"ACTIVA\",\n  \"rutaId\": {{ruta_libre}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Id inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_usuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/asignaciones/999999"
+          }
+        },
+        {
+          "name": "Eliminar sin ser administrador → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_usuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/asignaciones/{{id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. SOAP",
+      "item": [
+        {
+          "name": "Contrato WSDL → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Contiene la operación', () => pm.expect(pm.response.text()).to.include('consultarAsignacionPorCodigo'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{soap}}?wsdl"
+          }
+        },
+        {
+          "name": "Código existente → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Contiene Mateo Andrade', () => pm.expect(pm.response.text()).to.include('Mateo Andrade'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "\"\""
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_usuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:asg=\"http://controlgastos.uio.edu/asignaciones\">\n  <soapenv:Header/>\n  <soapenv:Body>\n    <asg:consultarAsignacionPorCodigo>\n      <codigo>ASG-0001</codigo>\n    </asg:consultarAsignacionPorCodigo>\n  </soapenv:Body>\n</soapenv:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": "{{soap}}"
+          }
+        },
+        {
+          "name": "Código inexistente (SOAP Fault) → 500",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 500', () => pm.response.to.have.status(500));",
+                  "pm.test('Contiene Fault', () => pm.expect(pm.response.text()).to.include('Fault'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "\"\""
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_usuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:asg=\"http://controlgastos.uio.edu/asignaciones\">\n  <soapenv:Header/>\n  <soapenv:Body>\n    <asg:consultarAsignacionPorCodigo>\n      <codigo>ASG-9999</codigo>\n    </asg:consultarAsignacionPorCodigo>\n  </soapenv:Body>\n</soapenv:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": "{{soap}}"
+          }
+        },
+        {
+          "name": "SOAP sin token (SOAP Fault) → 500",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 500', () => pm.response.to.have.status(500));",
+                  "pm.test('Contiene 401', () => pm.expect(pm.response.text()).to.include('401'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "\"\""
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:asg=\"http://controlgastos.uio.edu/asignaciones\">\n  <soapenv:Header/>\n  <soapenv:Body>\n    <asg:consultarAsignacionPorCodigo>\n      <codigo>ASG-0001</codigo>\n    </asg:consultarAsignacionPorCodigo>\n  </soapenv:Body>\n</soapenv:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": "{{soap}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Eliminar como administrador",
+      "item": [
+        {
+          "name": "Eliminar asignación → 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/asignaciones/{{id}}"
+          }
+        },
+        {
+          "name": "Ya no existe → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base}}/asignaciones/{{id}}"
+          }
+        }
+      ]
+    }
+  ]
+}
