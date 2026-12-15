@@ -1,44 +1,39 @@
 package edu.uio.controlgastos.transporte.config;
 
+import edu.uio.controlgastos.shared.seguridad.InterceptorSesion;
 import edu.uio.controlgastos.shared.seguridad.ValidadorSesiones;
-import edu.uio.controlgastos.shared.servlet.HerramientasServlet;
 import edu.uio.controlgastos.shared.soap.EndpointSoap;
-import edu.uio.controlgastos.transporte.controller.AsignacionServlet;
-import edu.uio.controlgastos.transporte.controller.RutaEscolarServlet;
+import edu.uio.controlgastos.transporte.controller.AsignacionController;
+import edu.uio.controlgastos.transporte.controller.RutaEscolarController;
 import edu.uio.controlgastos.transporte.service.AsignacionService;
 import edu.uio.controlgastos.transporte.soap.AsignacionesSoap;
-import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/**
- * Publica el módulo: los dos servlets de la API y el servicio SOAP. Los tres reciben el mismo
- * {@link AsignacionService}, así las reglas no se duplican.
- */
+/** Protege los controladores REST del módulo y publica su servicio SOAP. */
 @Configuration
-public class TransporteConfig {
+public class TransporteConfig implements WebMvcConfigurer {
 
-    @Bean
-    public ServletRegistrationBean<AsignacionServlet> asignacionServlet(
-            HerramientasServlet herramientas, AsignacionService service) {
-        ServletRegistrationBean<AsignacionServlet> registro = new ServletRegistrationBean<>(
-                new AsignacionServlet(herramientas, service), AsignacionServlet.RUTA + "/*");
-        registro.setName("asignacionServlet");
-        return registro;
+    private final InterceptorSesion interceptorSesion;
+
+    public TransporteConfig(InterceptorSesion interceptorSesion) {
+        this.interceptorSesion = interceptorSesion;
     }
 
-    @Bean
-    public ServletRegistrationBean<RutaEscolarServlet> rutaEscolarServlet(
-            HerramientasServlet herramientas, AsignacionService service) {
-        ServletRegistrationBean<RutaEscolarServlet> registro = new ServletRegistrationBean<>(
-                new RutaEscolarServlet(herramientas, service), RutaEscolarServlet.RUTA + "/*");
-        registro.setName("rutaEscolarServlet");
-        return registro;
+    @Override
+    public void addInterceptors(InterceptorRegistry registro) {
+        registro.addInterceptor(interceptorSesion)
+                .addPathPatterns(AsignacionController.RUTA + "/**", RutaEscolarController.RUTA + "/**");
     }
 
-    /** Se crea con {@code new} y no como {@code @Component}: su WebServiceContext lo llena Metro, no Spring. */
+    /**
+     * Recibe el mismo {@link AsignacionService} que el controlador REST, así las reglas no se duplican.
+     * Se crea con {@code new} y no como {@code @Component}: su WebServiceContext lo llena Metro, no Spring.
+     */
     @Bean
-    public EndpointSoap asignacionesSoap(AsignacionService service, ValidadorSesiones sesiones) {
+    public static EndpointSoap asignacionesSoap(AsignacionService service, ValidadorSesiones sesiones) {
         return new EndpointSoap("asignaciones", AsignacionesSoap.RUTA, new AsignacionesSoap(service, sesiones));
     }
 }

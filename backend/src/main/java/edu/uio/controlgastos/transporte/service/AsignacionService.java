@@ -5,7 +5,7 @@ import edu.uio.controlgastos.transporte.dto.AsignacionResponse;
 import edu.uio.controlgastos.transporte.dto.RutaResponse;
 import java.util.List;
 
-/** Casos de uso del transporte escolar. Lo usan por igual el servlet (REST) y el servicio SOAP. */
+/** Casos de uso del transporte escolar. Lo usan por igual el controlador REST y el servicio SOAP. */
 public interface AsignacionService {
 
     List<AsignacionResponse> listar();

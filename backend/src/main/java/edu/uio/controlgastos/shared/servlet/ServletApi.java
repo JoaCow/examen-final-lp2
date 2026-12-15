@@ -45,7 +45,7 @@ public abstract class ServletApi extends HttpServlet {
 
     private static final Logger LOG = LoggerFactory.getLogger(ServletApi.class);
     public static final String MENSAJE_VALIDACION = "Hay datos inválidos en la petición";
-    static final String MENSAJE_JSON_INVALIDO =
+    public static final String MENSAJE_JSON_INVALIDO =
             "El cuerpo de la petición no es un JSON válido o tiene valores con formato incorrecto";
     public static final String MENSAJE_SIN_SESION = "Inicia sesión para continuar";
     public static final String MENSAJE_CONFLICTO_BD = "El dato choca con una regla de la base de datos (duplicado o en uso)";

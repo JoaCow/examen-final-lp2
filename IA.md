@@ -2,9 +2,6 @@
 
 Examen final de LP2, tema 10: **Transporte escolar**. Al final está la declaración anterior, la del proyecto base.
 
-> Los apartados marcados con **PENDIENTE** los completa Joaquín con sus palabras: la IA no puede saber ni inventar lo que
-> él hizo por su cuenta.
-
 ## 1. Herramientas y versión
 
 **Claude Code** (pestaña Code de la app de escritorio de Claude, de Anthropic) con el modelo **Claude Opus 5.5**
@@ -24,6 +21,8 @@ Examen final de LP2, tema 10: **Transporte escolar**. Al final está la declarac
 2. > no entiendo lo que dispone el profe, porque usar la base del control de gastos en vez de hacer todo de acuerdo al tema desde cero, y aunque si al control de gastos solo le falta roles y 403
 3. > ok comienza con la actividad, usemos jwt, veras que el tema es transporte escolar: asignacion a rutas
 4. > entonces este examen subelo a su propio repo en github el nombre estaba en el documento no me acuerdo cual
+5. Después de consultarlo con el docente, sobre si valían los Servlets:
+   > solo rest controller
 
 ## 4. Qué partes fueron asistidas por IA
 
@@ -31,31 +30,45 @@ Examen final de LP2, tema 10: **Transporte escolar**. Al final está la declarac
 
 ## 5. Qué modifiqué del código generado
 
-**PENDIENTE:** un ejemplo concreto de algo que Joaquín haya cambiado, con el antes y el después.
+No edité el código a mano: pedí los cambios y la IA los aplicó. El principal fue pasar el módulo de Servlets a
+`@RestController`, después de consultarlo con el docente:
+
+| Antes (lo que propuso la IA) | Después (lo que pedí) |
+|---|---|
+| `AsignacionServlet extends ServletApi`, con `doGet`, `doPost`, `doPut` y `doDelete` | `AsignacionController` con `@GetMapping`, `@PostMapping`, `@PutMapping` y `@DeleteMapping` |
+| El JSON y la validación se leían a mano con `leerJson` | `@Valid @RequestBody AsignacionRequest` |
+| Cada método llamaba a `autenticar(peticion)` | `InterceptorSesion` revisa la sesión y el rol antes del controlador |
+| Los errores los convertía `ServletApi.service` | Los convierte `ManejadorErroresRest` (`@RestControllerAdvice`) |
+
+El `AsignacionService`, la regla del cupo y el SOAP no cambiaron, porque no dependen de cómo llega la petición.
 
 ## 6. Cómo se verificó
 
-Lo ejecutó la IA el 15 de diciembre de 2026:
+Lo ejecutó la IA el 15 de diciembre de 2026, y lo repitió después del cambio a `@RestController` (salvo las pruebas en
+`psql` y en el navegador):
 
-- 147 pruebas automáticas del back, sin fallos.
+- 148 pruebas automáticas del back, sin fallos.
 - Las 21 peticiones de la colección contra el servidor y PostgreSQL: 200, 201, 204, 400, 401, 403, 404, 409 y SOAP Fault.
 - En `psql`, 7 sentencias inválidas (capacidad 4, nombre repetido, estado inexistente, pensión 0, código repetido, ruta
   inexistente y teléfono corto): la base rechazó todas.
 - 10 peticiones simultáneas por el último cupo de una ruta: una recibió 201 y las otras nueve, 409.
 - En el navegador: errores por campo, Guardar deshabilitado, el 409 visible, y crear, editar y eliminar.
 
-**PENDIENTE:** qué probó Joaquín personalmente en Postman o SoapUI, `psql` y el front.
+Yo ejecuté en la terminal `bd/roles.sql` y `transporte-escolar/bd.sql` sobre mi base, y los dos corrieron sin errores.
 
 ## 7. Un error o limitación de la IA
 
-**PENDIENTE:** un error que Joaquín haya detectado y cómo lo corrigió.
+**La IA hizo el módulo con Servlets y no con `@RestController`.** Siguió la costumbre de mi proyecto base, aunque el examen
+pide una API REST con Controller. La propia IA lo dejó anotado como duda para el docente; se lo consulté, me confirmó que
+solo vale `@RestController` y pedí el cambio. Se comprobó repitiendo las 21 peticiones: respondieron los mismos códigos.
 
 ## 8. Qué decidí y escribí sin IA
 
 - Decidí usar **JWT** para la sesión.
 - Decidí publicar el examen en un repositorio propio y privado.
+- Consulté con el docente qué tecnología aceptaba y decidí el cambio a `@RestController`.
 
-**PENDIENTE:** qué código o texto escribió Joaquín sin IA.
+**Código:** no escribí código del módulo sin IA.
 
 ---
 

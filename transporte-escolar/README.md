@@ -2,7 +2,8 @@
 
 **Examen final de Lenguajes de Programación II, tema 10** (ITQ, PAO II 2026). Una cooperativa asigna estudiantes a rutas
 con capacidad limitada. Es un módulo nuevo sobre el proyecto base Control de Gastos, del que reutiliza el login con
-**JWT**, los roles, el formato de errores y la publicación SOAP.
+**JWT**, los roles, el formato de errores y la publicación SOAP. La API del tema usa `@RestController`; los módulos
+anteriores del proyecto base siguen con Servlets.
 
 ## Dónde está cada cosa
 
@@ -13,7 +14,7 @@ con capacidad limitada. Es un módulo nuevo sobre el proyecto base Control de Ga
 | R3 Regla de negocio | `transporte/service/AsignacionServiceImpl.java`, método `verificarCupo` |
 | R3 Validación | `transporte/dto/AsignacionRequest.java` |
 | R4 Front reactivo | `frontend/src/transporte/`, en la URL `/#/transporte` |
-| R5 Seguridad por rol | `AsignacionServlet.doDelete` → `UsuarioAutenticado.exigirAdministrador` |
+| R5 Seguridad por rol | `shared/seguridad/InterceptorSesion.java` (401 sin sesión, 403 al eliminar sin ser ADMIN) |
 | R6 SOAP | `transporte/soap/AsignacionesSoap.java` |
 | R7 Evidencias | Este README, `IA.md` en la raíz y `Transporte-Escolar.postman_collection.json` |
 
