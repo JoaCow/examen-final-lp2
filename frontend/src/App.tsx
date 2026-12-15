@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react'
+import { useEffect, useState, type ComponentType } from 'react'
 import './App.css'
 import { useSesion } from './autenticacion/contextoSesion.ts'
 import { PantallaAcceso } from './autenticacion/PantallaAcceso.tsx'
@@ -8,13 +8,15 @@ import { CategoriasPagina } from './categorias/CategoriasPagina.tsx'
 import { GastosFijosPagina } from './gastosFijos/GastosFijosPagina.tsx'
 import { MovimientosPagina } from './movimientos/MovimientosPagina.tsx'
 import { ProveedorNotificaciones } from './shared/notificaciones/ProveedorNotificaciones.tsx'
+import { TransportePagina } from './transporte/TransportePagina.tsx'
 
-type Pestana = 'movimientos' | 'gastosFijos' | 'categorias'
+type Pestana = 'movimientos' | 'gastosFijos' | 'categorias' | 'transporte'
 
 const PESTANAS: { id: Pestana; etiqueta: string }[] = [
   { id: 'movimientos', etiqueta: 'Movimientos' },
   { id: 'gastosFijos', etiqueta: 'Gastos fijos' },
   { id: 'categorias', etiqueta: 'Categorías' },
+  { id: 'transporte', etiqueta: 'Transporte escolar' },
 ]
 
 /** Qué pantalla se dibuja en cada pestaña. */
@@ -22,12 +24,26 @@ const PANTALLAS: Record<Pestana, ComponentType> = {
   movimientos: MovimientosPagina,
   gastosFijos: GastosFijosPagina,
   categorias: CategoriasPagina,
+  transporte: TransportePagina,
+}
+
+/** La pestaña que indica la URL: `/#/transporte` abre Transporte escolar. Sin ruta conocida, Movimientos. */
+function pestanaDeLaUrl(): Pestana {
+  const ruta = window.location.hash.replace('#/', '')
+  return PESTANAS.find(({ id }) => id === ruta)?.id ?? 'movimientos'
 }
 
 /** La app para un usuario con sesión: encabezado, pestañas y la pantalla elegida. */
 function AppConSesion({ usuario, onSalir }: { usuario: Usuario; onSalir: () => void }) {
-  const [pestana, setPestana] = useState<Pestana>('movimientos')
+  const [pestana, setPestana] = useState<Pestana>(pestanaDeLaUrl)
   const Pantalla = PANTALLAS[pestana]
+
+  // Al cambiar la URL (un clic en las pestañas, o Atrás y Adelante del navegador) cambia la pantalla.
+  useEffect(() => {
+    const actualizar = () => setPestana(pestanaDeLaUrl())
+    window.addEventListener('hashchange', actualizar)
+    return () => window.removeEventListener('hashchange', actualizar)
+  }, [])
 
   return (
     <div className="app">
@@ -45,7 +61,7 @@ function AppConSesion({ usuario, onSalir }: { usuario: Usuario; onSalir: () => v
               type="button"
               className={`pestanas__boton${pestana === id ? ' pestanas__boton--activa' : ''}`}
               aria-current={pestana === id ? 'page' : undefined}
-              onClick={() => setPestana(id)}
+              onClick={() => (window.location.hash = `/${id}`)}
             >
               {etiqueta}
             </button>
